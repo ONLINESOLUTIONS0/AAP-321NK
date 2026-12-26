@@ -1,0 +1,38 @@
+From 74d35196997afab8a7cd3d8ee16513bac1622c4c Mon Sep 17 00:00:00 2001
+From: AK Sharma <maskachoska@yahoo.com>
+Date: Thu, 30 Jul 2026 14:59:05 +0530
+Subject: [PATCH] qualcommax: 6.18: add Winbond W25N04KW SPI-NAND support
+
+The Winbond W25N04KW (1.8V, 4Gbit, ID bytes ba 23) is used as the
+boot/rootfs NAND on the Airtel/Nokia AAP321NK (ipq5018). Add it to
+the spinand table, cloned from the electrically-compatible W25N04KV
+(same page/block geometry and ECC requirements).
+
+Signed-off-by: AK Sharma <maskachoska@yahoo.com>
+---
+ .../901-mtd-spinand-winbond-add-w25n04kw.patch   | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+ create mode 100644 target/linux/qualcommax/patches-6.18/901-mtd-spinand-winbond-add-w25n04kw.patch
+
+diff --git a/target/linux/qualcommax/patches-6.18/901-mtd-spinand-winbond-add-w25n04kw.patch b/target/linux/qualcommax/patches-6.18/901-mtd-spinand-winbond-add-w25n04kw.patch
+new file mode 100644
+index 00000000000000..ed77854430d5dc
+--- /dev/null
++++ b/target/linux/qualcommax/patches-6.18/901-mtd-spinand-winbond-add-w25n04kw.patch
+@@ -0,0 +1,16 @@
++--- a/drivers/mtd/nand/spi/winbond.c
+++++ b/drivers/mtd/nand/spi/winbond.c
++@@ -287,4 +287,13 @@
++ 					      &update_cache_variants),
++ 		     0,
++ 		     SPINAND_ECCINFO(&w25n02kv_ooblayout, w25n02kv_ecc_get_status)),
+++	SPINAND_INFO("W25N04KW",
+++		     SPINAND_ID(SPINAND_READID_METHOD_OPCODE_DUMMY, 0xba, 0x23),
+++		     NAND_MEMORG(1, 2048, 128, 64, 4096, 40, 2, 1, 1),
+++		     NAND_ECCREQ(8, 512),
+++		     SPINAND_INFO_OP_VARIANTS(&read_cache_variants,
+++					      &write_cache_variants,
+++					      &update_cache_variants),
+++		     0,
+++		     SPINAND_ECCINFO(&w25n02kv_ooblayout, w25n02kv_ecc_get_status)),
++ };

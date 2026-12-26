@@ -1,0 +1,77 @@
+# ABSNet Light Core diffconfig for Airtel / Nokia AAP-321NK (Qualcomm IPQ5018, AArch64 Cortex-A53)
+# Tuned to leave ample RAM inside the ~366 MiB usable ceiling (ath11k Wi-Fi 6 + TrustZone reserved RAM):
+# AdGuard Home, Tailscale, ksmbd/Samba, USB storage, and rrdtool statistics are intentionally omitted.
+
+CONFIG_TARGET_qualcommax=y
+CONFIG_TARGET_qualcommax_ipq50xx=y
+CONFIG_TARGET_qualcommax_ipq50xx_DEVICE_airtel_aap321nk=y
+CONFIG_TARGET_PREINIT_IP="192.168.1.254"
+
+# Keep cortex feed out of runtime distfeeds.list
+# CONFIG_FEED_cortex is not set
+
+# UBI/NAND tools needed for handoff-ack, wifi-bdf-fix, and cfg/slot operations
+CONFIG_PACKAGE_nand-utils=y
+
+# Wi-Fi 6 (IPQ5018 2.4 GHz + QCN6122 5 GHz via ath11k)
+CONFIG_PACKAGE_ath11k-firmware-ipq5018-qcn6122=y
+CONFIG_PACKAGE_wpad-mbedtls=y
+# CONFIG_PACKAGE_wpad-basic-mbedtls is not set
+
+# Lightweight routing, SQM QoS, WireGuard VPN, DDNS & Multi-WAN helpers
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_ddns-scripts=y
+CONFIG_PACKAGE_ddns-scripts-services=y
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_kmod-ifb=y
+CONFIG_PACKAGE_kmod-macvlan=y
+CONFIG_PACKAGE_kmod-sched-cake=y
+CONFIG_PACKAGE_kmod-sched-core=y
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_wireguard-tools=y
+CONFIG_PACKAGE_libopenssl=y
+CONFIG_PACKAGE_libustream-openssl=y
+# CONFIG_PACKAGE_libustream-mbedtls is not set
+CONFIG_PACKAGE_relayd=y
+CONFIG_PACKAGE_resolveip=y
+CONFIG_PACKAGE_sqm-scripts=y
+CONFIG_PACKAGE_tc-tiny=y
+
+# ABSNet / Cortex Web UI & Lightweight Portal Modules
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-base=y
+CONFIG_PACKAGE_luci-light=y
+CONFIG_PACKAGE_luci-theme-bootstrap=y
+CONFIG_PACKAGE_luci-theme-cortex=y
+CONFIG_PACKAGE_luci-app-cortex=y
+CONFIG_PACKAGE_luci-app-ddns=y
+CONFIG_PACKAGE_luci-app-firewall=y
+CONFIG_PACKAGE_luci-app-package-manager=y
+CONFIG_PACKAGE_luci-app-sqm=y
+CONFIG_PACKAGE_luci-lib-chartjs=y
+CONFIG_PACKAGE_luci-lib-uqr=y
+CONFIG_PACKAGE_luci-proto-ipv6=y
+CONFIG_PACKAGE_luci-proto-ppp=y
+CONFIG_PACKAGE_luci-proto-relay=y
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_cortex-chanai=y
+CONFIG_PACKAGE_cortex-clientid=y
+CONFIG_PACKAGE_cortex-latency=y
+CONFIG_PACKAGE_cortex-multiwan=y
+CONFIG_PACKAGE_cortex-report=y
+CONFIG_PACKAGE_cortex-speedtest=y
+CONFIG_PACKAGE_cortex-update=y
+CONFIG_PACKAGE_uhttpd=y
+CONFIG_PACKAGE_uhttpd-mod-ubus=y
+CONFIG_PACKAGE_uhttpd-mod-ucode=y
+CONFIG_PACKAGE_rpcd=y
+CONFIG_PACKAGE_rpcd-mod-file=y
+CONFIG_PACKAGE_rpcd-mod-iwinfo=y
+CONFIG_PACKAGE_rpcd-mod-luci=y
+CONFIG_PACKAGE_rpcd-mod-rrdns=y
+CONFIG_PACKAGE_rpcd-mod-ucode=y
+CONFIG_PACKAGE_ucode-mod-html=y
+CONFIG_PACKAGE_ucode-mod-log=y
+CONFIG_PACKAGE_ucode-mod-math=y
+CONFIG_PACKAGE_ucode-mod-socket=y

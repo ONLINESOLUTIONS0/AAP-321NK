@@ -1,0 +1,4 @@
+#!/bin/sh
+# Enable S00handoff-ack on flash-booted images so TrustZone cold-boot handoff remains armed.
+[ -x /etc/init.d/handoff-ack ] && /etc/init.d/handoff-ack enable 2>/dev/null || true
+exit 0

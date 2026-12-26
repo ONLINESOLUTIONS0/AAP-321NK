@@ -1,0 +1,8 @@
+# Minimal RAM-boot initramfs config for Airtel / Nokia AAP-321NK (U-Boot TFTP recovery / initial slot flash)
+CONFIG_TARGET_qualcommax=y
+CONFIG_TARGET_qualcommax_ipq50xx=y
+CONFIG_TARGET_qualcommax_ipq50xx_DEVICE_airtel_aap321nk=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=y
+CONFIG_TARGET_PREINIT_IP="192.168.1.254"
+CONFIG_PACKAGE_nand-utils=y
+# CONFIG_PACKAGE_wpad-basic-mbedtls is not set

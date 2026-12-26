@@ -1,0 +1,17 @@
+openwrt/
+build/
+dist/
+tmp/
+router-dumps/
+*.log
+*.bin
+*.ubi
+*.itb
+*.trx
+*.tar
+*.gz
+*.img
+*.zip
+odcpe.conf
+.DS_Store
+Thumbs.db

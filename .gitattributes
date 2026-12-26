@@ -1,0 +1,11 @@
+# Force Unix LF line endings so shell scripts, OpenWrt patches, DTS, and overlay configs work on Linux/OpenWrt
+* text=auto eol=lf
+*.sh text=auto eol=lf
+*.patch text=auto eol=lf
+*.dts text=auto eol=lf
+*.dtsi text=auto eol=lf
+*.diffconfig text=auto eol=lf
+*.conf text=auto eol=lf
+*.yml text=auto eol=lf
+*.md text=auto eol=lf
+files/** text=auto eol=lf

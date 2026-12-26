@@ -1,0 +1,68 @@
+From 4ec7b3f2afd65dc6f0e26fe8e09ebdba353a36d6 Mon Sep 17 00:00:00 2001
+From: AK Sharma <maskachoska@yahoo.com>
+Date: Thu, 30 Jul 2026 14:59:11 +0530
+Subject: [PATCH] qualcommax: 6.18: remoteproc: tolerate foreign bootinfo SMEM
+ size
+
+On the Airtel/Nokia AAP321NK, the WCSS Q6 bring-up (multi-PD, ath11k
+IPQ5018) runs on top of a vendor SBL/TZ that already owns SMEM item
+507 (UPD_BOOT_INFO_SMEM_ID) at a size other than the upstream
+hardcoded 4096. qcom_smem_get() still returns a valid mapping in
+this case, but the existing size != 4096 check aborts the handshake
+before the Q6/TZ firmware gets a chance to do its own version/auth
+validation.
+
+The bootinfo payload written here is tiny, so only bail on a real
+error pointer and warn (instead of failing) on a foreign size.
+
+Signed-off-by: AK Sharma <maskachoska@yahoo.com>
+---
+ ...-tolerate-foreign-bootinfo-smem-size.patch | 39 +++++++++++++++++++
+ 1 file changed, 39 insertions(+)
+ create mode 100644 target/linux/qualcommax/patches-6.18/0817-remoteproc-qcom_q6v5_mpd-tolerate-foreign-bootinfo-smem-size.patch
+
+diff --git a/target/linux/qualcommax/patches-6.18/0817-remoteproc-qcom_q6v5_mpd-tolerate-foreign-bootinfo-smem-size.patch b/target/linux/qualcommax/patches-6.18/0817-remoteproc-qcom_q6v5_mpd-tolerate-foreign-bootinfo-smem-size.patch
+new file mode 100644
+index 00000000000000..ccf6947131969d
+--- /dev/null
++++ b/target/linux/qualcommax/patches-6.18/0817-remoteproc-qcom_q6v5_mpd-tolerate-foreign-bootinfo-smem-size.patch
+@@ -0,0 +1,39 @@
++From: Airtel AAP321NK port
++Subject: [PATCH] remoteproc: qcom_q6v5_mpd: tolerate foreign bootinfo SMEM size
++
++On a kernel-only boot (tftp/bootm of just the Linux FIT on top of the
++vendor's already-running SBL+TZ firmware), SMEM item 507
++(UPD_BOOT_INFO_SMEM_ID) may already be allocated by the vendor Q6/TZ stack
++at a size different from the upstream-hardcoded 4096. SMEM is allocate-only
++and lives in a reserved region untouched by bootm, so our kernel inherits
++that foreign item and the original `size != 4096` check aborts Q6 bring-up
++even though qcom_smem_get() returned a valid mapping.
++
++The bootinfo payload actually written is tiny, so fail only on a real error
++pointer and merely warn on a foreign size, then proceed -- letting the
++handshake advance to the Q6/TZ firmware's own version/auth validation.
++
++--- a/drivers/remoteproc/qcom_q6v5_mpd.c
+++++ b/drivers/remoteproc/qcom_q6v5_mpd.c
++@@ -324,13 +324,20 @@
++ 	}
++ 
++ 	ptr = qcom_smem_get(REMOTE_PID, UPD_BOOT_INFO_SMEM_ID, &size);
++-	if (IS_ERR(ptr) || size != UPD_BOOT_INFO_SMEM_SIZE) {
+++	if (IS_ERR(ptr)) {
++ 		dev_err(wcss->dev,
++ 			"Unable to acquire smp2p item(%d) ret:%ld\n",
++ 			UPD_BOOT_INFO_SMEM_ID, PTR_ERR(ptr));
++ 		return PTR_ERR(ptr);
++ 	}
++ 
+++	/* A foreign (vendor-allocated) item of a different size is tolerated on
+++	 * kernel-only boots over vendor firmware; the payload written is tiny. */
+++	if (size != UPD_BOOT_INFO_SMEM_SIZE)
+++		dev_warn(wcss->dev,
+++			 "bootinfo smem(%d) size %zu != %d, proceeding (vendor-allocated)\n",
+++			 UPD_BOOT_INFO_SMEM_ID, size, UPD_BOOT_INFO_SMEM_SIZE);
+++
++ 	/*Version*/
++ 	version = (wcss->desc->bootargs_version) ? wcss->desc->bootargs_version : VERSION2;
++ 	memcpy_toio(ptr, &version, sizeof(version));
